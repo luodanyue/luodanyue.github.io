@@ -1,0 +1,104 @@
+{
+    "app": {
+        "name": "My Flame Game"
+    },
+    "version": "1.4.0",
+    "build": "20251103.1452",
+    "commit": "8e91c2f0d7a34c7b9b1c5f2c1a2b3c4d5e6f7081",
+    "releasedAt": "2025-11-03T10:15:00Z",
+    "web": {
+        "playUrl": "https://your-itch-username.itch.io/your-game",
+        "renderer": "Flutter Web (CanvasKit)"
+    },
+    "changelog": "- 新增：Boss 关卡与手柄震动\n- 优化：加载速度，内存占用下降 18%\n- 修复：Linux 启动黑屏、iOS 崩溃（音频 session）",
+    "knownIssues": [
+        {
+            "title": "Windows 全屏切换时闪烁",
+            "note": "临时建议使用无边框窗口",
+            "link": "https://github.com/your/repo/issues/123"
+        },
+        {
+            "title": "Android 某些机型音频延迟",
+            "note": "正在切换音频后端，计划在 1.4.1 修复"
+        }
+    ],
+    "platforms": [
+        {
+            "platform": "android",
+            "channel": "stable",
+            "arch": "arm64-v8a",
+            "fileName": "game-1.4.0-arm64.apk",
+            "size": 145239812,
+            "checksum": "7a1d4a5c9f0aa2c3e4b5d6f7a8b9c0d1e2f3a4b5c6d7e8f90123456789abcdef",
+            "downloadUrl": "https://github.com/your/repo/releases/download/v1.4.0/game-1.4.0-arm64.apk",
+            "storeUrl": "https://play.google.com/apps/testing/your.app.id",
+            "releaseNotesUrl": "https://github.com/your/repo/releases/tag/v1.4.0",
+            "symbolsUrl": "https://example.com/symbols/android/1.4.0.zip",
+            "minOS": "Android 8+"
+        },
+        {
+            "platform": "ios",
+            "channel": "stable",
+            "arch": "universal",
+            "fileName": "App Store / TestFlight",
+            "storeUrl": "https://testflight.apple.com/join/XXXXX",
+            "releaseNotesUrl": "https://github.com/your/repo/releases/tag/v1.4.0",
+            "minOS": "iOS 13+"
+        },
+        {
+            "platform": "windows",
+            "channel": "stable",
+            "arch": "x64",
+            "fileName": "game-1.4.0-windows.zip",
+            "size": 182345678,
+            "checksum": "1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0",
+            "downloadUrl": "https://github.com/your/repo/releases/download/v1.4.0/game-1.4.0-windows.zip",
+            "mirrorUrl": "https://your.itch.io/your-game/file/XXXXX",
+            "minOS": "Windows 10+"
+        },
+        {
+            "platform": "macos",
+            "channel": "stable",
+            "arch": "universal",
+            "fileName": "game-1.4.0-macos.dmg",
+            "size": 156230112,
+            "checksum": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+            "downloadUrl": "https://github.com/your/repo/releases/download/v1.4.0/game-1.4.0-macos.dmg",
+            "minOS": "macOS 12+"
+        },
+        {
+            "platform": "linux",
+            "channel": "stable",
+            "arch": "x86_64",
+            "fileName": "game-1.4.0-linux.AppImage",
+            "size": 163550112,
+            "checksum": "9f8e7d6c5b4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c",
+            "downloadUrl": "https://github.com/your/repo/releases/download/v1.4.0/game-1.4.0-linux.AppImage",
+            "minOS": "Ubuntu 20.04+"
+        },
+        {
+            "platform": "web",
+            "channel": "stable",
+            "fileName": "Web Demo",
+            "downloadUrl": "https://your-username.github.io/your-game/",
+            "releaseNotesUrl": "https://github.com/your/repo/releases/tag/v1.4.0"
+        },
+        {
+            "platform": "android",
+            "channel": "canary",
+            "arch": "arm64-v8a",
+            "fileName": "game-1.5.0-canary.2-arm64.apk",
+            "size": 146120000,
+            "downloadUrl": "https://github.com/your/repo/releases/download/nightly-20251103/game-1.5.0-canary.2-arm64.apk",
+            "releaseNotesUrl": "https://github.com/your/repo/releases/tag/nightly-20251103"
+        },
+        {
+            "platform": "windows",
+            "channel": "canary",
+            "arch": "x64",
+            "fileName": "game-1.5.0-canary.2-windows.zip",
+            "size": 183000000,
+            "downloadUrl": "https://github.com/your/repo/releases/download/nightly-20251103/game-1.5.0-canary.2-windows.zip"
+        }
+    ]
+}

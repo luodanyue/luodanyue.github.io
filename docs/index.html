@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>公开构建 | Public Builds</title>
+  <meta name="description" content="游戏公开构建下载与试玩入口（Stable/Beta/Canary），自动读取 versions.json。" />
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: #121830;
+      --muted: #aab3d0;
+      --text: #e6edff;
+      --brand: #6aa9ff;
+      --brand-2:#8b5cf6;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --chip:#1d2442;
+      --card:#0f1428;
+      --border:#243056;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 1200px at 10% -10%, #1a2348 0%, #0b1020 40%, #0b1020 100%), var(--bg);
+      color: var(--text);
+    }
+    a{color: var(--brand); text-decoration: none}
+    a:hover{text-decoration: underline}
+    .container{max-width:1100px; margin:0 auto; padding:24px}
+    header{
+      display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:16px;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:40px; height:40px; border-radius:10px; background:
+        radial-gradient(120% 120% at 80% 0%, #7dd3fc33 0%, transparent 60%),
+        linear-gradient(135deg, #60a5fa, #a78bfa);
+      box-shadow: 0 8px 24px #60a5fa33;
+    }
+    h1{font-size:20px; margin:0}
+    .subtitle{color:var(--muted); font-size:14px}
+    .toolbar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    .chip{
+      background: var(--chip); color: var(--text); border:1px solid var(--border);
+      padding:8px 12px; border-radius:10px; font-size:14px; display:flex; align-items:center; gap:8px;
+    }
+    .select, .button{
+      appearance:none; border:1px solid var(--border); background: var(--panel);
+      color: var(--text); padding:8px 12px; border-radius:10px; font-size:14px;
+    }
+    .button{ cursor:pointer }
+    .button.primary{
+      background: linear-gradient(135deg, #60a5fa, #a78bfa); border:none; color:#0b1020; font-weight:600;
+    }
+    .button.ghost{ background: var(--chip) }
+    .grid{
+      display:grid; gap:16px; grid-template-columns: repeat(12, 1fr);
+    }
+    .col-8{grid-column: span 8}
+    .col-4{grid-column: span 4}
+    @media (max-width: 980px){
+      .col-8, .col-4{grid-column: span 12}
+    }
+    .card{
+      background: linear-gradient(180deg, #121830ee, #0e1530ee);
+      border:1px solid var(--border); border-radius:16px; padding:16px;
+      box-shadow: 0 10px 30px #00000033, inset 0 1px 0 #ffffff0f;
+    }
+    .section-title{
+      display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;
+    }
+    .badges{ display:flex; gap:8px; flex-wrap:wrap }
+    .badge{
+      font-size:12px; padding:4px 8px; border-radius:8px; border:1px solid var(--border); background: var(--chip); color:var(--muted)
+    }
+    .platforms{ display:grid; gap:12px; grid-template-columns: repeat(2, 1fr) }
+    @media (max-width: 600px){ .platforms{ grid-template-columns: 1fr } }
+    .platform-card{
+      background: var(--card); border:1px solid var(--border); border-radius:12px; padding:12px;
+      display:flex; gap:12px; align-items:flex-start;
+    }
+    .platform-icon{
+      width:36px; height:36px; border-radius:8px; background: #243056; display:flex; align-items:center; justify-content:center; font-size:18px;
+    }
+    .platform-body{ flex:1; }
+    .platform-title{ display:flex; gap:8px; align-items:center; font-weight:600 }
+    .pill{
+      font-size:11px; padding:2px 6px; border-radius:999px; border:1px solid var(--border); background:#1a2040; color:var(--muted)
+    }
+    .platform-meta{
+      margin-top:6px; color:var(--muted); font-size:12px; display:flex; gap:12px; flex-wrap:wrap;
+    }
+    .btn-row{ margin-top:10px; display:flex; gap:8px; flex-wrap:wrap }
+    .btn{
+      padding:8px 10px; border-radius:10px; border:1px solid var(--border); background: var(--panel);
+      color: var(--text); font-size:14px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn.primary{ background: linear-gradient(135deg, #60a5fa, #a78bfa); color:#0b1020; font-weight:700; border:none }
+    .btn:hover{ text-decoration:none; filter: brightness(1.05) }
+    .muted{ color: var(--muted) }
+    .kvs{ display:grid; grid-template-columns: auto 1fr; gap:6px 12px; font-size:13px }
+    .k{ color: var(--muted) }
+    .note{ font-size:13px; color: var(--muted); background:#101633; border:1px dashed #2a3766; padding:10px; border-radius:10px }
+    footer{ margin:24px 0; color:var(--muted); font-size:13px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap }
+    .hidden{ display:none !important }
+    .changelog{ white-space:pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:#0c1228; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:13px; color:#cfe3ff }
+    .list{ display:flex; flex-direction:column; gap:10px }
+    .list-item{
+      padding:10px; border-radius:10px; border:1px solid var(--border); background: #0e1530;
+      display:flex; justify-content:space-between; gap:10px; align-items:center;
+    }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>公开构建 | Public Builds</h1>
+          <div class="subtitle">Stable · Beta · Canary — 自动从 versions.json 渲染</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <select id="channelSelect" class="select" title="选择渠道">
+          <option value="auto">自动（优先显示 stable，无则降级）</option>
+          <option value="stable">Stable</option>
+          <option value="beta">Beta</option>
+          <option value="canary">Canary</option>
+        </select>
+        <button id="refreshBtn" class="button ghost" title="强制刷新">刷新缓存</button>
+        <a id="webDemoBtn" class="button primary" href="#" target="_blank" rel="noopener">即刻试玩 Web</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card col-8" id="downloadsSection">
+        <div class="section-title">
+          <h2 style="margin:0;font-size:18px">下载与安装</h2>
+          <div class="badges">
+            <span id="buildInfo" class="badge">加载中…</span>
+            <span id="releaseDate" class="badge"></span>
+            <span id="commitSha" class="badge"></span>
+          </div>
+        </div>
+
+        <div id="platforms" class="platforms"></div>
+
+        <div class="note" style="margin-top:12px">
+          小贴士：若下载速度慢，可尝试镜像或 GitHub Releases。移动端建议通过商店渠道（TestFlight/Play 公测）自动更新。
+        </div>
+      </section>
+
+      <aside class="card col-4">
+        <div class="section-title">
+          <h3 style="margin:0;font-size:16px">版本摘要</h3>
+        </div>
+        <div class="kvs" id="summary">
+          <div class="k">当前渠道</div><div id="summaryChannel">-</div>
+          <div class="k">版本号</div><div id="summaryVersion">-</div>
+          <div class="k">构建号</div><div id="summaryBuild">-</div>
+          <div class="k">渲染器</div><div id="summaryRenderer">-</div>
+        </div>
+        <div style="height:10px"></div>
+        <div class="section-title">
+          <h3 style="margin:0;font-size:16px">变更日志</h3>
+        </div>
+        <pre id="changelog" class="changelog">加载中…</pre>
+        <div style="height:10px"></div>
+        <div class="section-title">
+          <h3 style="margin:0;font-size:16px">已知问题</h3>
+        </div>
+        <div id="knownIssues" class="list"></div>
+      </aside>
+    </div>
+
+    <footer>
+      <div>
+        数据来源：<span class="mono">versions.json</span> ·
+        <a id="versionsLink" href="versions.json" target="_blank" rel="noopener">查看原始文件</a>
+      </div>
+      <div>
+        构建由 CI 自动发布 · 本页可部署到 GitHub Pages / Netlify / Cloudflare Pages
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // 工具函数
+    const qs = (s, el=document) => el.querySelector(s);
+    const el = {
+      platforms: qs('#platforms'),
+      buildInfo: qs('#buildInfo'),
+      releaseDate: qs('#releaseDate'),
+      commitSha: qs('#commitSha'),
+      summaryChannel: qs('#summaryChannel'),
+      summaryVersion: qs('#summaryVersion'),
+      summaryBuild: qs('#summaryBuild'),
+      summaryRenderer: qs('#summaryRenderer'),
+      changelog: qs('#changelog'),
+      knownIssues: qs('#knownIssues'),
+      channelSelect: qs('#channelSelect'),
+      refreshBtn: qs('#refreshBtn'),
+      webDemoBtn: qs('#webDemoBtn'),
+      versionsLink: qs('#versionsLink'),
+    };
+
+    // 缓存破坏参数，手动刷新
+    function cacheBustUrl(u){
+      const url = new URL(u, location.href);
+      url.searchParams.set('_ts', Date.now());
+      return url.toString();
+    }
+
+    function humanDate(iso){
+      try{
+        const d = new Date(iso);
+        if(isNaN(d)) return iso;
+        return d.toLocaleString();
+      }catch{ return iso }
+    }
+
+    function shortSha(sha){ return sha ? sha.slice(0,7) : '-' }
+
+    function pickIcon(platform){
+      const map = {
+        android:'🤖', ios:'🍎', windows:'🪟', macos:'🍏', linux:'🐧', web:'🌐',
+        steam:'🎮', github:'🐙', itch:'🕹️', appstore:'🏬', play:'▶️'
+      };
+      return map[platform] || '📦';
+    }
+
+    function platformNiceName(p){
+      const map = { android:'Android', ios:'iOS', windows:'Windows', macos:'macOS', linux:'Linux', web:'Web' };
+      return map[p] || p;
+    }
+
+    function channelNiceName(ch){
+      const map = { stable:'Stable', beta:'Beta', canary:'Canary' };
+      return map[ch] || ch;
+    }
+
+    function bytes(n){
+      if(typeof n !== 'number') return '';
+      const u = ['B','KB','MB','GB']; let i=0; let v=n;
+      while(v>=1024 && i<u.length-1){ v/=1024; i++; }
+      return v.toFixed(v<10?2:1)+' '+u[i];
+    }
+
+    function renderKnownIssues(items=[]){
+      el.knownIssues.innerHTML = '';
+      if(!items.length){
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.textContent = '暂无已知问题';
+        el.knownIssues.appendChild(div);
+        return;
+      }
+      for(const it of items){
+        const row = document.createElement('div');
+        row.className = 'list-item';
+        const left = document.createElement('div');
+        left.innerHTML = `<div>${it.title || '问题'}</div><div class="muted" style="font-size:12px">${it.note || ''}</div>`;
+        const right = document.createElement('div');
+        if(it.link){
+          const a = document.createElement('a');
+          a.href = it.link; a.target = '_blank'; a.rel='noopener';
+          a.className='btn'; a.textContent='详情/跟踪';
+          right.appendChild(a);
+        }
+        row.appendChild(left); row.appendChild(right);
+        el.knownIssues.appendChild(row);
+      }
+    }
+
+    function createBtn(text, href, primary=false){
+      const a = document.createElement('a');
+      a.textContent = text;
+      a.href = href; a.target = '_blank'; a.rel='noopener';
+      a.className = 'btn' + (primary ? ' primary' : '');
+      return a;
+    }
+
+    function renderPlatformCard(p){
+      const card = document.createElement('div');
+      card.className = 'platform-card';
+
+      const icon = document.createElement('div');
+      icon.className = 'platform-icon';
+      icon.textContent = pickIcon(p.platform);
+
+      const body = document.createElement('div');
+      body.className = 'platform-body';
+
+      const title = document.createElement('div');
+      title.className = 'platform-title';
+      title.innerHTML = `<span>${platformNiceName(p.platform)}</span> <span class="pill">${p.arch || p.store || '—'}</span> <span class="pill">${channelNiceName(p.channel)}</span>`;
+
+      const meta = document.createElement('div');
+      meta.className = 'platform-meta';
+      const parts = [];
+      if(p.fileName) parts.push(`<span class="mono">${p.fileName}</span>`);
+      if(p.size) parts.push(`<span>${bytes(p.size)}</span>`);
+      if(p.checksum) parts.push(`<span class="mono">SHA256: ${p.checksum.slice(0,10)}…</span>`);
+      if(p.minOS) parts.push(`<span>最低系统：${p.minOS}</span>`);
+      meta.innerHTML = parts.join('');
+
+      const btnRow = document.createElement('div');
+      btnRow.className = 'btn-row';
+
+      if(p.downloadUrl){
+        btnRow.appendChild(createBtn('下载', p.downloadUrl, true));
+      }
+      if(p.storeUrl){
+        btnRow.appendChild(createBtn('商店页', p.storeUrl, false));
+      }
+      if(p.releaseNotesUrl){
+        btnRow.appendChild(createBtn('发布说明', p.releaseNotesUrl, false));
+      }
+      if(p.symbolsUrl){
+        btnRow.appendChild(createBtn('符号文件', p.symbolsUrl, false));
+      }
+      if(p.mirrorUrl){
+        btnRow.appendChild(createBtn('镜像', p.mirrorUrl, false));
+      }
+
+      body.appendChild(title);
+      body.appendChild(meta);
+      body.appendChild(btnRow);
+
+      card.appendChild(icon);
+      card.appendChild(body);
+      return card;
+    }
+
+    function chooseChannel(data, pref){
+      // 返回要展示的渠道。如果选择 auto：优先 stable，其次 beta，再次 canary
+      if(pref && pref !== 'auto') return pref;
+      const available = new Set((data.platforms||[]).map(p=>p.channel));
+      if(available.has('stable')) return 'stable';
+      if(available.has('beta')) return 'beta';
+      if(available.has('canary')) return 'canary';
+      return 'stable';
+    }
+
+    async function loadVersions(force=false){
+      const url = force ? cacheBustUrl('versions.json') : 'versions.json';
+      const res = await fetch(url, {cache:'no-store'});
+      if(!res.ok) throw new Error('无法加载 versions.json');
+      return res.json();
+    }
+
+    function applyData(data, selectedChannel){
+      // 头部信息
+      el.buildInfo.textContent = `${data.app?.name || 'Game'} ${data.version || ''} (${selectedChannel})`;
+      el.releaseDate.textContent = data.releasedAt ? humanDate(data.releasedAt) : '';
+      el.commitSha.textContent = data.commit ? 'commit ' + shortSha(data.commit) : '';
+
+      el.summaryChannel.textContent = channelNiceName(selectedChannel);
+      el.summaryVersion.textContent = data.version || '-';
+      el.summaryBuild.textContent = data.build || '-';
+      el.summaryRenderer.textContent = data.web?.renderer || 'Flutter/Flame';
+
+      // Web 试玩按钮
+      if(data.web?.playUrl){
+        el.webDemoBtn.href = data.web.playUrl;
+        el.webDemoBtn.classList.remove('hidden');
+      }else{
+        el.webDemoBtn.classList.add('hidden');
+      }
+
+      // 渲染平台卡片
+      el.platforms.innerHTML = '';
+      const items = (data.platforms||[]).filter(p => p.channel === selectedChannel);
+      if(items.length === 0){
+        const empty = document.createElement('div');
+        empty.className = 'note';
+        empty.textContent = '所选渠道暂无可下载构建，请切换渠道或稍后再试。';
+        el.platforms.appendChild(empty);
+      }else{
+        // 排序：移动优先，再桌面，再 Web
+        const order = { android:1, ios:2, windows:3, macos:4, linux:5, web:6 };
+        items.sort((a,b)=>(order[a.platform]||99)-(order[b.platform]||99));
+        for(const p of items){
+          el.platforms.appendChild(renderPlatformCard(p));
+        }
+      }
+
+      // 变更日志与已知问题
+      el.changelog.textContent = (data.changelog || '（无）').trim();
+      renderKnownIssues(data.knownIssues || []);
+    }
+
+    async function init(){
+      let data = null;
+      try{
+        data = await loadVersions(false);
+      }catch(e){
+        console.error(e);
+        // 在页面给出错误提示
+        el.buildInfo.textContent = '无法加载 versions.json';
+        el.changelog.textContent = '请确认 versions.json 已部署到同目录。';
+        return;
+      }
+
+      // 初始化渠道
+      const urlCh = new URL(location.href).searchParams.get('channel');
+      if(urlCh){ el.channelSelect.value = urlCh; }
+      const selected = chooseChannel(data, el.channelSelect.value);
+      applyData(data, selected);
+
+      // 事件绑定
+      el.channelSelect.addEventListener('change', ()=>{
+        const ch = chooseChannel(data, el.channelSelect.value);
+        applyData(data, ch);
+        const u = new URL(location.href);
+        if(el.channelSelect.value === 'auto') u.searchParams.delete('channel');
+        else u.searchParams.set('channel', el.channelSelect.value);
+        history.replaceState({}, '', u);
+      });
+
+      el.refreshBtn.addEventListener('click', async ()=>{
+        try{
+          const fresh = await loadVersions(true);
+          data = fresh;
+          const ch = chooseChannel(data, el.channelSelect.value);
+          applyData(data, ch);
+          // 更新 versions.json 链接加戳，便于点开查看
+          el.versionsLink.href = cacheBustUrl('versions.json');
+        }catch(e){
+          alert('刷新失败：' + e.message);
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
